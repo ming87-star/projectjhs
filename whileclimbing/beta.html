@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>테스터 참여 — 오늘도 탑을 오르는 나는 무슨 생각을 해야 할까</title>
+<meta name="description" content="한 손으로 오르는 탑. 왼쪽·위·오른쪽 중 한 칸을 고를 뿐입니다. 웹에서 먼저 해 보고, 안드로이드 비공개 테스트에 함께해 주세요.">
+<meta name="theme-color" content="#05070d">
+<!-- 카카오톡·메신저 미리보기 -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="오늘도 탑을 오르는 나는 무슨 생각을 해야 할까">
+<meta property="og:description" content="한 손으로 오르는 탑. 웹에서 200층까지 바로 해 보고, 안드로이드 테스터가 되어 주세요.">
+<meta property="og:image" content="https://ming87-star.github.io/projectjhs/whileclimbing/beta-art/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://ming87-star.github.io/projectjhs/whileclimbing/beta.html">
+<link rel="icon" href="../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap" rel="stylesheet">
+<style>
+  /* 게임과 같은 색입니다 — 탑 안쪽의 차가운 돌빛, 위에서 떨어지는 빛, 횃불. */
+  :root {
+    --bg: #05070d;
+    --stone: #0b1020;
+    --card: #10172a;
+    --line: #22304f;
+    --ink: #e8eaf6;
+    --dim: #a3aecb;
+    --faint: #6c7899;
+    --cold: #8ea6ff;
+    --torch: #f0b465;
+    --leaf: #8fd19e;
+    --serif: 'Gowun Batang', 'Nanum Myeongjo', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.7 var(--sans); word-break: keep-all; overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* height:auto — 태그의 width·height 는 자리를 미리 잡으라고 둔 것입니다. 이게 없으면
+     태그의 height 가 이겨서 aspect-ratio 가 안 먹고 그림이 세로로 길쭉하게 잘립니다. */
+  img { max-width: 100%; height: auto; display: block; }
+  a { color: inherit; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 22px; }
+
+  /* ── 맨 위 — 게임 타이틀 화면처럼 ─────────────────────── */
+  .hero { position: relative; max-width: 560px; margin: 0 auto; }
+  .hero .art { position: relative; aspect-ratio: 941 / 1300; overflow: hidden; }
+  .hero .art img.bg { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+  .hero .art::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(5,7,13,.15) 0%, rgba(5,7,13,0) 30%, rgba(5,7,13,.25) 65%, var(--bg) 100%);
+  }
+  .hero .logo { position: absolute; left: 7%; width: 86%; top: 3%; z-index: 1; filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)); }
+  .hero .badge {
+    position: absolute; z-index: 1; left: 50%; bottom: 7%; transform: translateX(-50%);
+    font-size: 13px; letter-spacing: .08em; color: var(--ink);
+    background: rgba(8,12,24,.72); border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px; white-space: nowrap;
+  }
+  .lead { text-align: center; margin-top: -8px; }
+  .lead p.say { font: 700 21px/1.6 var(--serif); margin: 0 0 6px; }
+  .lead p.sub { color: var(--dim); margin: 0 0 22px; }
+
+  .cta { display: grid; gap: 10px; margin: 0 auto 18px; max-width: 420px; }
+  .button {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 56px; padding: 12px 18px; border-radius: 14px; text-decoration: none;
+    font-weight: 700; font-size: 17px; border: 1px solid transparent; transition: transform .08s ease, filter .15s ease;
+  }
+  .button:active { transform: translateY(1px); }
+  .button { flex-wrap: wrap; text-align: center; }
+  .button small { font-weight: 400; font-size: 13px; opacity: .8; flex-basis: 100%; line-height: 1.2; }
+  .button.play { background: linear-gradient(180deg, #f6c47c, #d99a45); color: #2a1a07; box-shadow: 0 6px 24px rgba(240,180,101,.25); }
+  .button.join { background: transparent; color: var(--ink); border-color: var(--line); }
+  .button.step { background: #1b2a47; color: var(--ink); border-color: #2f4472; min-height: 50px; font-size: 16px; }
+  .button[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+  .button:hover { filter: brightness(1.08); }
+
+  .chips { list-style: none; padding: 0; margin: 0 0 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .chips li { font-size: 13px; color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; }
+
+  /* ── 갈래 ─────────────────────────────────────────────── */
+  /* section.wrap — .wrap 의 padding · margin 이 위아래까지 덮어써서 갈래끼리 붙었습니다.
+     클래스 하나 더 붙은 선택자라야 이깁니다. */
+  section.wrap { padding-top: 64px; }
+  h2 { font: 700 26px/1.4 var(--serif); margin: 0 0 6px; }
+  h2 + p.kick { color: var(--faint); margin: 0 0 24px; }
+  h3 { font: 700 19px/1.5 var(--serif); margin: 0 0 4px; }
+
+  /* 먼저 한 판 */
+  .try {
+    position: relative; overflow: hidden; border-radius: 18px; border: 1px solid var(--line);
+    background: radial-gradient(120% 90% at 50% -10%, rgba(142,166,255,.18), transparent 60%), var(--card);
+    padding: 26px 22px;
+  }
+  .try p { color: var(--dim); margin: 0 0 18px; }
+  .try .note { font-size: 13px; color: var(--faint); margin: 12px 0 0; text-align: center; }
+
+  /* 오프닝 넉 장 */
+  .story { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .story figure { margin: 0; }
+  .story img { border-radius: 12px; border: 1px solid var(--line); aspect-ratio: 1; object-fit: cover; width: 100%; }
+  .story figcaption { font-size: 14px; color: var(--dim); margin-top: 8px; line-height: 1.6; }
+  .story figcaption b { display: block; color: var(--ink); font-family: var(--serif); font-size: 15px; }
+
+  /* 오르는 법 */
+  .how { display: grid; gap: 28px; }
+  .how .row { display: grid; grid-template-columns: 132px 1fr; gap: 16px; align-items: center; }
+  .how .row img { border-radius: 12px; border: 1px solid var(--line); aspect-ratio: 9 / 16; object-fit: cover; width: 100%; }
+  .how p { color: var(--dim); margin: 0; }
+  .keys { display: inline-flex; gap: 6px; margin-top: 8px; }
+  .keys span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 1px solid #3a4c78; color: var(--cold); font-size: 14px; }
+
+  /* 여덟 사람 */
+  .jobs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .job { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .job img { aspect-ratio: 1; object-fit: cover; width: 100%; }
+  .job div { padding: 10px 12px 14px; }
+  .job h3 { font-size: 17px; margin: 0 0 4px; }
+  .job p { font-size: 13px; color: var(--dim); margin: 0; line-height: 1.6; white-space: pre-line; }
+  .job .first { font-size: 11px; color: var(--torch); border: 1px solid rgba(240,180,101,.4); border-radius: 999px; padding: 0 7px; margin-left: 6px; vertical-align: 2px; font-family: var(--sans); }
+
+  .end { text-align: center; padding: 64px 0 24px; }
+  .end p { font: 700 20px/1.8 var(--serif); margin: 0; }
+  .end p + p { color: var(--faint); font: 15px/1.8 var(--sans); margin-top: 6px; }
+
+  /* 테스터 */
+  .notice { border-radius: 14px; padding: 16px 18px; margin: 0 0 14px; font-size: 15px; }
+  .notice.before { background: rgba(142,166,255,.08); border: 1px solid rgba(142,166,255,.28); }
+  .notice.mail { background: rgba(240,180,101,.07); border: 1px solid rgba(240,180,101,.30); }
+  .notice strong { color: var(--ink); }
+  .notice p { margin: 0; color: var(--dim); }
+  .steps { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 14px; counter-reset: s; }
+  .steps li { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 16px; }
+  .steps .num {
+    display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--cold); color: #0b1020; font-weight: 800; margin-right: 8px; font-size: 15px;
+  }
+  .steps h3 { display: flex; align-items: center; margin-bottom: 6px; }
+  .steps p { color: var(--dim); margin: 0 0 14px; font-size: 15px; }
+  .gift {
+    margin-top: 14px; border-radius: 16px; padding: 18px; text-align: center;
+    background: radial-gradient(100% 120% at 50% 0%, rgba(143,209,158,.16), transparent 70%), var(--card);
+    border: 1px solid rgba(143,209,158,.35);
+  }
+  .gift b { color: var(--leaf); }
+  .gift p { margin: 4px 0 0; color: var(--dim); font-size: 15px; }
+
+  .please { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .please li { padding-left: 26px; position: relative; color: var(--dim); }
+  .please li::before { content: '·'; position: absolute; left: 8px; color: var(--torch); font-weight: 800; }
+  .please b { color: var(--ink); }
+
+  details { border-bottom: 1px solid var(--line); padding: 14px 2px; }
+  details summary { cursor: pointer; font-weight: 700; list-style: none; position: relative; padding-right: 24px; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: '+'; position: absolute; right: 2px; top: 0; color: var(--faint); font-weight: 400; font-size: 20px; line-height: 1.3; }
+  details[open] summary::after { content: '−'; }
+  details p { color: var(--dim); margin: 10px 0 0; font-size: 15px; }
+
+  .last { text-align: center; padding: 64px 0 40px; }
+  .last p { color: var(--dim); }
+  footer { border-top: 1px solid var(--line); padding: 26px 0 50px; font-size: 13px; color: var(--faint); text-align: center; }
+  footer a { color: var(--dim); }
+
+  /* 위에서 떨어지는 빛 속의 먼지 — 게임 배경과 같은 결 */
+  .dust { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .dust i {
+    position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #b8cae8; opacity: 0;
+    animation: drift var(--t) linear var(--d) infinite;
+  }
+  @keyframes drift {
+    0% { transform: translate(0, 0); opacity: 0; }
+    15% { opacity: .35; } 85% { opacity: .25; }
+    100% { transform: translate(var(--x), -60vh); opacity: 0; }
+  }
+  main, footer, .hero { position: relative; z-index: 1; }
+  @media (prefers-reduced-motion: reduce) { .dust { display: none; } html { scroll-behavior: auto; } }
+
+  @media (min-width: 560px) {
+    .story { grid-template-columns: repeat(4, 1fr); }
+    .jobs { grid-template-columns: repeat(4, 1fr); }
+    .how .row { grid-template-columns: 170px 1fr; }
+    .cta { grid-template-columns: 1fr 1fr; max-width: 560px; }
+  }
+</style>
+</head>
+<body>
+<div class="dust" aria-hidden="true"></div>
+
+<header class="hero">
+  <div class="art">
+    <img class="bg" src="beta-art/hero.webp" alt="" width="720" height="1279">
+    <img class="logo" src="beta-art/logo.webp" alt="오늘도 탑을 오르는 나는 무슨 생각을 해야 할까" width="900" height="622">
+    <span class="badge">비공개 테스트 · 안드로이드</span>
+  </div>
+</header>
+
+<main>
+  <div class="wrap lead">
+    <p class="say">한 손으로 오르는 탑.</p>
+    <p class="sub">왼쪽 · 위 · 오른쪽. 한 칸을 고를 뿐입니다.<br>정식 출시 전에, 먼저 올라 봐 주세요.</p>
+    <div class="cta">
+      <a class="button play" href="index.html">▶ 지금 바로 해 보기 <small>웹 · 200층까지</small></a>
+      <a class="button join" href="#steps">안드로이드 테스터 되기 →</a>
+    </div>
+    <ul class="chips">
+      <li>엄지 하나</li><li>직업 여덟</li><li>유물 서른다섯</li><li>무기 이백</li>
+      <li>인터넷 없이</li><li>결제 없음</li>
+    </ul>
+  </div>
+
+  <!-- 메일을 내기 전에 먼저. 테스터 모임에 들어가려면 메일 주소가 보여야 하니,
+       그 값을 치를지는 해 보고 정하게 합니다. -->
+  <section class="wrap">
+    <div class="try">
+      <h2>가입하기 전에, 먼저 한 판</h2>
+      <p>웹 체험판은 메일도 설치도 필요 없습니다. 휴대폰이든 컴퓨터든 이 페이지에서 바로 열립니다.
+        <b style="color:var(--ink)">200층, 첫 보스의 문 앞</b>까지 올라갈 수 있습니다.
+        마음에 들면, 그때 테스터가 되어 주세요.</p>
+      <a class="button play" href="index.html">▶ 웹에서 해 보기</a>
+      <p class="note">웹 기록은 앱으로 넘어가지 않습니다 · 첫 실행에 몇 초 걸립니다</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>눈을 뜬 곳</h2>
+    <p class="kick">게임을 처음 켜면 나오는 네 컷입니다</p>
+    <div class="story">
+      <figure><img src="beta-art/story-1.webp" alt="탑 바닥에 쓰러진 기사" loading="lazy" width="600" height="600">
+        <figcaption><b>눈을 뜬 곳</b>차가운 돌바닥에서 눈을 떴습니다. 이름도, 어떻게 왔는지도 몰랐습니다.</figcaption></figure>
+      <figure><img src="beta-art/story-2.webp" alt="끝없이 이어진 탑 안쪽을 올려다보는 기사" loading="lazy" width="600" height="600">
+        <figcaption><b>위로만 난 길</b>머리 위로 탑이 끝없이 이어져 있었습니다. 내려가는 길은 없었습니다.</figcaption></figure>
+      <figure><img src="beta-art/story-3.webp" alt="벽의 부조를 만지는 기사" loading="lazy" width="600" height="600">
+        <figcaption><b>벽에 새겨진 것</b>꼭대기에 이 세계를 지은 자가 있다고 했습니다. 그라면 내가 누구인지 알 것입니다.</figcaption></figure>
+      <figure><img src="beta-art/story-4.webp" alt="첫 발판 위에 선 기사" loading="lazy" width="600" height="600">
+        <figcaption><b>몇 번째인지 세지 않습니다</b>떨어지면 이 바닥에서 다시 눈을 뜹니다. 오늘도 첫 층에 서 있습니다.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>이렇게 오릅니다</h2>
+    <p class="kick">조작은 셋, 고민은 매 층</p>
+    <div class="how">
+      <div class="row">
+        <img src="beta-art/play-1.webp" alt="발판 세 줄 위에서 길을 고르는 화면" loading="lazy" width="540" height="960">
+        <div><h3>엄지 하나로</h3>
+          <p>싸움은 알아서 벌어집니다. 고르는 것은 「어느 쪽으로 오를까」 하나입니다.
+            저쪽엔 코인이, 이쪽엔 놈이, 가운데는 비어 있습니다.</p>
+          <div class="keys" aria-hidden="true"><span>◀</span><span>▲</span><span>▶</span></div></div>
+      </div>
+      <div class="row">
+        <img src="beta-art/play-2.webp" alt="상점 화면" loading="lazy" width="540" height="960">
+        <div><h3>50층마다 상점</h3>
+          <p>무엇을 사느냐보다 무엇을 포기하느냐. 100층마다는 큰 상점이고,
+            유물 서른다섯 가지와 무기 이백 자루가 그 판의 길을 바꿉니다.</p></div>
+      </div>
+      <div class="row">
+        <img src="beta-art/play-3.webp" alt="거대한 보스와 싸우는 화면" loading="lazy" width="540" height="960">
+        <div><h3>200층마다, 발판도 상점도 없는 층</h3>
+          <p>위에서 무언가 내려앉습니다. 웹 체험판은 바로 이 문 앞에서 멈춥니다.</p></div>
+      </div>
+      <div class="row">
+        <img src="beta-art/play-4.webp" alt="메달 상점 화면" loading="lazy" width="540" height="960">
+        <div><h3>죽으면 처음부터</h3>
+          <p>다만 메달과 도감과 열어 둔 사람은 남습니다. 그렇게 조금씩 멀리 갑니다.
+            백 층이 멀던 것이 어느새 지나가는 자리가 됩니다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>여덟 사람</h2>
+    <p class="kick">처음엔 전사 혼자. 하나를 충분히 오르면 다음 사람이 열립니다</p>
+    <div class="jobs" id="jobs"></div>
+  </section>
+
+  <div class="wrap end">
+    <p>이 탑에는 끝이 있습니다.</p>
+    <p>거기까지 간 사람만 보는 것이 하나 있습니다.</p>
+  </div>
+
+  <section class="wrap" id="steps">
+    <h2>테스터로 함께하기</h2>
+    <p class="kick">안드로이드 폰에서 2분이면 됩니다</p>
+
+    <div class="notice before"><p><strong>시작 전에</strong> · Play 스토어에서 쓰는
+      <strong>개인 구글 계정</strong>으로 해 주세요. 계정이 여럿이라면 세 단계 모두 같은 계정이어야 합니다.</p></div>
+
+    <!-- 값을 치르는 자리 바로 앞에서 밝힙니다. 아래 자주 묻는 것에 숨겨 두면
+         모르고 들어갔다가 나중에 알게 됩니다. -->
+    <div class="notice mail"><p><strong>미리 알려 드립니다</strong> · 1단계의 테스터 모임은 구글 그룹이라,
+      가입하시면 <strong>모임을 관리하는 개발자에게 구글 계정 메일 주소가 보입니다.</strong>
+      테스트 안내와 선물 코드를 보내는 데만 쓰고, 모임에서 나가시면 그걸로 끝입니다.</p></div>
+
+    <ol class="steps">
+      <li>
+        <h3><span class="num">1</span>테스터 모임 가입</h3>
+        <p>열린 화면에서 「그룹 가입」을 누르면 끝입니다.
+          예전에 Project JHS 의 다른 게임 테스트에 참여했다면 건너뛰어도 됩니다.</p>
+        <a id="group" class="button step" href="#">테스터 모임 가입하기</a>
+      </li>
+      <li>
+        <h3><span class="num">2</span>테스터 되기</h3>
+        <p>「테스터 되기」를 누르세요. <b style="color:var(--ink)">이걸 눌러야 테스터 인원에 들어갑니다.</b>
+          1단계 바로 뒤라면 몇 분 뒤에 열릴 수 있습니다.</p>
+        <a id="optin" class="button step" href="#">테스터 되기</a>
+      </li>
+      <li>
+        <h3><span class="num">3</span>설치</h3>
+        <p>Play 스토어에서 설치하고 한 번 열어 주세요. 그러면 첫 층입니다.</p>
+        <a id="install" class="button step" href="#">Play 스토어에서 설치</a>
+      </li>
+    </ol>
+
+    <div class="gift">
+      <b>🎁 테스터 선물</b>
+      <p>참여해 주신 분께 <b>다음 사람 한 명을 미리 여는 코드</b>를 메일로 보내 드립니다.<br>
+        타이틀 화면 맨 아래 「코드 입력」에 넣으시면 됩니다.</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>부탁드립니다</h2>
+    <p class="kick">정식 출시는 테스터 열두 분이 열나흘을 함께해 주셔야 열립니다</p>
+    <ul class="please">
+      <li><b>2주 동안만 지우지 말아 주세요.</b> 매일 하실 필요는 없습니다. 인원이 유지되어야 출시가 됩니다.</li>
+      <li>쓰러진 뒤 원할 때만 보는 <b>광고가 하나</b> 있습니다. 그냥 닫으시면 됩니다.
+        도와주시려고 <b>일부러 누르시면 계정이 정지됩니다</b> — 누르지 말아 주세요.</li>
+      <li>이상한 점이나 하고 싶은 말은 <b>선물 코드 메일에 답장</b>해 주세요. 큰 도움이 됩니다.</li>
+    </ul>
+  </section>
+
+  <section class="wrap">
+    <h2>자주 묻는 것</h2>
+    <details><summary>아이폰이나 컴퓨터는요?</summary>
+      <p>이번 테스트는 안드로이드 폰만 됩니다. 아이폰이나 컴퓨터에서는 <a href="index.html">웹 체험판</a>으로 200층까지 해 보실 수 있습니다.</p></details>
+    <details><summary>테스터 모임에 가입이 안 됩니다</summary>
+      <p>Play 스토어에서 쓰는 <b>개인 구글 계정(@gmail.com)</b>으로 로그인했는지 확인해 주세요.
+        회사·학교 계정이나 보호자가 관리하는 계정(패밀리 링크)으로는 그룹에 들어갈 수 없습니다.
+        그룹 화면 오른쪽 위 프로필 사진을 눌러 계정을 바꾼 뒤 이 페이지의 단추를 다시 눌러 주세요.</p></details>
+    <details><summary>「테스터 되기」 화면이 안 열립니다</summary>
+      <p>1단계와 같은 구글 계정인지 확인해 주세요. 방금 가입했다면 10분쯤 뒤에 다시 눌러 주세요.</p></details>
+    <details><summary>Play 스토어에 앱이 안 보입니다</summary>
+      <p>Play 스토어 앱에 같은 계정으로 로그인했는지 확인해 주세요. 테스터가 된 직후에는 스토어에 보이기까지 시간이 조금 걸릴 수 있습니다.</p></details>
+    <details><summary>웹에서 하던 기록은 이어지나요?</summary>
+      <p>아니요. 웹 체험판의 기록은 그 브라우저 안에만 있고 앱으로 넘어가지 않습니다. 앱은 첫 층부터 시작합니다.</p></details>
+    <details><summary>내 메일 주소는 어디에 쓰이나요?</summary>
+      <p>테스터 모임에 가입하면 개발자에게 구글 계정 메일 주소가 보입니다. 테스트 안내와 선물 코드를 보내는 데만 씁니다.
+        게임 자체는 이름이나 연락처를 묻지 않습니다 (<a href="../privacy/whileclimbing.html">개인정보처리방침</a>).</p></details>
+    <details><summary>그만두려면요?</summary>
+      <p>2단계의 페이지에서 「테스트 그만두기」를 누르고 앱을 지우시면 됩니다. 테스터 모임에서도 나가시려면 그룹 화면에서 「그룹 탈퇴」를 누르세요.</p></details>
+  </section>
+
+  <div class="wrap last">
+    <h2>오늘도 첫 층에 서 있습니다</h2>
+    <p>먼저 올라 보시거나, 바로 테스터가 되어 주세요.</p>
+    <div class="cta">
+      <a class="button play" href="index.html">▶ 웹에서 해 보기</a>
+      <a class="button join" href="#steps">테스터로 참여하기</a>
+    </div>
+  </div>
+</main>
+
+<footer class="wrap">
+  Project JHS ·
+  <a href="../privacy/whileclimbing.html">개인정보처리방침</a> ·
+  <a href="../index.html">다른 게임</a>
+</footer>
+
+<script>
+// 링크는 여기 한 군데에만 둡니다. 테스터 모임은 Project JHS 게임들이 같이 쓰는
+// 구글 그룹이고, Play 비공개 테스트의 테스터로 그 그룹이 걸려 있어야 2단계가 열립니다.
+const PACKAGE = 'com.projectjhs.whileclimbing';
+// 그룹의 「정보」 화면 — 대화는 회원만 보지만, 이 화면은 비회원에게도 「그룹 가입」을 보여 줍니다.
+const GROUP_URL = 'https://groups.google.com/g/projectjhs/about';
+const set = (id, url) => {
+  const a = document.getElementById(id);
+  if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.removeAttribute('aria-disabled'); }
+  else { a.setAttribute('aria-disabled', 'true'); a.textContent += ' (준비 중)'; }
+};
+set('group', GROUP_URL);
+set('optin', `https://play.google.com/apps/testing/${PACKAGE}`);
+set('install', `https://play.google.com/store/apps/details?id=${PACKAGE}`);
+
+// 여덟 사람 — 설명은 게임의 직업 고르기 화면과 같은 글입니다 (js/classes.js 의 detail).
+const JOBS = [
+  ['warrior', '전사', '두껍게 막으니 발판에서 물러설 필요가 없습니다.\n사거리 안의 적을 한 번에 벱니다.', true],
+  ['archer', '궁수', '멀리서 맞추니 위험하게 다가갈 필요가 없습니다.\n좋은 활일수록 여러 발이 나갑니다.'],
+  ['rogue', '도적', '빨리 찌르고 빠지니 오래 맞고 있을 필요가 없습니다.\n잡지 않아도 훔칩니다.'],
+  ['monk', '권법사', '무기를 안 씁니다.\n칠수록 세지다가 열 번째에 크게 들어갑니다.'],
+  ['hunter', '곰사냥꾼', '곰이 한 층 앞서 올라가 먼저 싸웁니다.\n쓰러져도 잠시 뒤에 돌아옵니다.'],
+  ['necro', '사령술사', '내가 잡은 적이 셋까지 일어나 같이 칩니다.\n혼자 싸우지 않습니다.'],
+  ['wizard', '마법사', '태우고, 꿰뚫고, 터지고, 감쌉니다.\n무엇을 드느냐가 곧 어떻게 싸우느냐입니다.'],
+  ['digger', '도굴꾼', '유물을 다섯 듭니다.\n대신 곡괭이는 싸우라고 만든 물건이 아닙니다.'],
+];
+const box = document.getElementById('jobs');
+JOBS.forEach(([key, name, detail, first]) => {
+  const el = document.createElement('article');
+  el.className = 'job';
+  el.innerHTML = `<img src="beta-art/meet-${key}.webp" alt="${name}" loading="lazy" width="480" height="480">
+    <div><h3>${name}${first ? '<span class="first">처음부터</span>' : ''}</h3><p></p></div>`;
+  el.querySelector('p').textContent = detail;
+  box.append(el);
+});
+
+// 빛 속의 먼지 몇 알. 움직임을 줄이도록 해 둔 기기에서는 안 띄웁니다 (CSS).
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const d = document.querySelector('.dust');
+  for (let i = 0; i < 18; i++) {
+    const f = document.createElement('i');
+    const r = Math.random;
+    f.style.cssText = `left:${r() * 100}%;top:${40 + r() * 70}%;--t:${12 + r() * 12}s;--d:${-r() * 24}s;--x:${(r() - 0.5) * 70}px`;
+    d.append(f);
+  }
+}
+</script>
+</body>
+</html>
